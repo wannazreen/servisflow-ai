@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Secrets / local environment
+.env
+.env.*
+.vercel-token
+.vercel-token.*
+
+# Vercel local link + build output
+.deploy/
+.vercel/
+.vercel-tmp/
+
+# Archives and duplicate extractions
+*.zip
+ServisFlowAI-MVP/
+
+# Old UI versions
+backup-v1/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
