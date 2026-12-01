@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#081a33" />
+  <meta name="theme-color" content="#eaf2fc" />
   <title>ServisFlow AI — Papan Pemuka</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,14 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Latar belakang glass -->
+  <div class="mesh" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="grain"></span>
+  </div>
+
   <!-- SPRITE IKON -->
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
@@ -32,7 +40,7 @@
     <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.6"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
   </svg>
 
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar glass-dark" id="sidebar">
     <div class="brand">
       <div class="brand-mark"><svg><use href="#i-spark"/></svg></div>
       <div class="brand-text">
@@ -55,14 +63,15 @@
       </button>
     </nav>
 
-    <div class="sidebar-card">
+    <div class="sidebar-card glass-inner">
       <div class="sidebar-card-head">
         <span class="pulse-dot"></span>
         <span>Enjin AI aktif</span>
       </div>
       <strong>DeepSeek · Structured Output</strong>
-      <p>Klasifikasi kategori, keutamaan dan draf balasan dijana automatik untuk semakan staf.</p>
+      <p>Klasifikasi dan draf balasan dijana automatik untuk semakan staf.</p>
       <div class="sidebar-meter"><i id="sideAiMeter"></i></div>
+      <span class="meter-label"><b id="meterText">0%</b> kadar selesai</span>
     </div>
 
     <div class="sidebar-foot">
@@ -81,7 +90,7 @@
         <p class="subtitle" id="pageSubtitle">Ringkasan pertanyaan pelanggan dan tindakan susulan</p>
       </div>
       <div class="topbar-actions">
-        <label class="global-search">
+        <label class="global-search glass">
           <svg><use href="#i-search"/></svg>
           <input type="search" id="globalSearch" placeholder="Cari rekod…" aria-label="Cari rekod" />
         </label>
@@ -92,67 +101,101 @@
 
     <!-- PAPAN PEMUKA -->
     <section class="view active" id="view-dashboard">
-      <div class="hero reveal" style="--i:0">
-        <div class="hero-glow"></div>
-        <div class="hero-body">
-          <p class="hero-eyebrow">Ikhtisar · <span id="heroDate">—</span></p>
+      <div class="bento">
+        <article class="panel glass hero reveal" style="--i:0">
+          <div class="hero-orb"></div>
+          <div class="hero-top">
+            <p class="hero-eyebrow">Ikhtisar · <span id="heroDate">—</span></p>
+            <span class="live-chip"><i></i> Langsung</span>
+          </div>
           <h2 class="hero-title">Ringkasan operasi hari ini</h2>
           <p class="hero-sub">Pantau pertanyaan masuk, keutamaan dan kadar penyelesaian dalam satu pandangan.</p>
 
-          <div class="hero-stats">
-            <div class="hero-stat">
-              <span class="hero-stat-label">Jumlah pertanyaan</span>
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <span>Jumlah pertanyaan</span>
               <strong id="heroTotal" data-count="0">0</strong>
-              <span class="hero-stat-note" id="heroDelta">—</span>
+              <em id="heroDelta">—</em>
             </div>
-            <div class="hero-stat">
-              <span class="hero-stat-label">Perlu tindakan</span>
+            <div class="hero-metric">
+              <span>Perlu tindakan</span>
               <strong id="heroAction" data-count="0">0</strong>
-              <span class="hero-stat-note">Baharu + Dalam Proses</span>
+              <em>Baharu + Dalam Proses</em>
             </div>
-            <div class="hero-stat">
-              <span class="hero-stat-label">Keutamaan tinggi</span>
+            <div class="hero-metric">
+              <span>Keutamaan tinggi</span>
               <strong id="heroHigh" data-count="0">0</strong>
-              <span class="hero-stat-note">Perlu didahulukan</span>
+              <em>Perlu didahulukan</em>
             </div>
           </div>
 
           <div class="spark">
             <div class="spark-head"><span>Aliran 7 hari</span><span id="sparkTotal">0 pertanyaan</span></div>
-            <svg class="spark-svg" viewBox="0 0 320 84" preserveAspectRatio="none" aria-hidden="true">
+            <svg class="spark-svg" viewBox="0 0 320 74" preserveAspectRatio="none" aria-hidden="true">
               <defs>
                 <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.45"/>
-                  <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+                  <stop offset="0%" stop-color="#bfe6ff" stop-opacity="0.32"/>
+                  <stop offset="100%" stop-color="#bfe6ff" stop-opacity="0"/>
                 </linearGradient>
               </defs>
-              <path id="sparkArea" fill="url(#sparkFill)" d="M0,84 L320,84 Z"/>
-              <path id="sparkLine" fill="none" stroke="#7dd3fc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d=""/>
+              <path id="sparkArea" fill="url(#sparkFill)" d="M0,74 L320,74 Z"/>
+              <path id="sparkLine" fill="none" stroke="#d9f1ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d=""/>
             </svg>
           </div>
-        </div>
+        </article>
 
-        <div class="hero-ring">
+        <article class="panel glass ring-card reveal" style="--i:1">
+          <div class="ring-head">
+            <div>
+              <h2>Kadar penyelesaian</h2>
+              <p class="panel-sub">Nisbah rekod selesai</p>
+            </div>
+            <span class="chip-soft"><svg><use href="#i-check"/></svg> Selesai</span>
+          </div>
+
           <div class="ring-wrap">
-            <svg viewBox="0 0 120 120" class="ring">
-              <circle cx="60" cy="60" r="50" class="ring-track"/>
-              <circle cx="60" cy="60" r="50" class="ring-value" id="ringValue"/>
+            <svg viewBox="0 0 130 130" class="ring">
+              <circle cx="65" cy="65" r="54" class="ring-track"/>
+              <circle cx="65" cy="65" r="54" class="ring-value" id="ringValue" transform="rotate(-90 65 65)"/>
             </svg>
             <div class="ring-center">
               <strong id="ringPct">0%</strong>
-              <span>Selesai</span>
+              <span>daripada jumlah</span>
             </div>
           </div>
-          <div class="ring-legend">
-            <div><i class="dot dot-selesai"></i>Selesai <b id="legendSelesai">0</b></div>
-            <div><i class="dot dot-proses"></i>Dalam Proses <b id="legendProses">0</b></div>
-            <div><i class="dot dot-baharu"></i>Baharu <b id="legendBaharu">0</b></div>
-          </div>
-        </div>
-      </div>
 
-      <div class="mini-grid">
-        <article class="mini-card reveal" style="--i:1">
+          <div class="ring-legend">
+            <div><i class="dot dot-selesai"></i><span>Selesai</span><b id="legendSelesai">0</b></div>
+            <div><i class="dot dot-proses"></i><span>Dalam Proses</span><b id="legendProses">0</b></div>
+            <div><i class="dot dot-baharu"></i><span>Baharu</span><b id="legendBaharu">0</b></div>
+          </div>
+        </article>
+
+        <article class="panel glass stat-tile reveal" style="--i:2">
+          <div class="stat-top"><span class="stat-icon tone-sky"><svg><use href="#i-plus"/></svg></span><span class="stat-label">Baharu</span></div>
+          <strong id="statBaharu" data-count="0">0</strong>
+          <span class="stat-bar"><i id="shareBaharu"></i></span>
+        </article>
+
+        <article class="panel glass stat-tile reveal" style="--i:3">
+          <div class="stat-top"><span class="stat-icon tone-amber"><svg><use href="#i-clock"/></svg></span><span class="stat-label">Dalam Proses</span></div>
+          <strong id="statProses" data-count="0">0</strong>
+          <span class="stat-bar"><i id="shareProses"></i></span>
+        </article>
+
+        <article class="panel glass stat-tile reveal" style="--i:4">
+          <div class="stat-top"><span class="stat-icon tone-violet"><svg><use href="#i-mail"/></svg></span><span class="stat-label">Menunggu Maklum Balas</span></div>
+          <strong id="statMenunggu" data-count="0">0</strong>
+          <span class="stat-bar"><i id="shareMenunggu"></i></span>
+        </article>
+
+        <article class="panel glass stat-tile reveal" style="--i:5">
+          <div class="stat-top"><span class="stat-icon tone-green"><svg><use href="#i-check"/></svg></span><span class="stat-label">Selesai</span></div>
+          <strong id="statSelesai" data-count="0">0</strong>
+          <span class="stat-bar"><i id="shareSelesai"></i></span>
+        </article>
+
+        <article class="panel glass mini-card cat-card reveal" style="--i:6">
           <div class="mini-head">
             <span class="mini-icon tone-blue"><svg><use href="#i-layers"/></svg></span>
             <span class="mini-title">Kategori pertanyaan</span>
@@ -165,10 +208,10 @@
           </div>
         </article>
 
-        <article class="mini-card reveal" style="--i:2">
+        <article class="panel glass mini-card prio-card reveal" style="--i:7">
           <div class="mini-head">
             <span class="mini-icon tone-amber"><svg><use href="#i-chart"/></svg></span>
-            <span class="mini-title">Taburan keutamaan</span>
+            <span class="mini-title">Keutamaan</span>
           </div>
           <div class="prio-wrap">
             <div class="prio-bar">
@@ -183,10 +226,10 @@
           </div>
         </article>
 
-        <article class="mini-card reveal" style="--i:3">
+        <article class="panel glass mini-card follow-card reveal" style="--i:8">
           <div class="mini-head">
             <span class="mini-icon tone-violet"><svg><use href="#i-calendar"/></svg></span>
-            <span class="mini-title">Susulan &amp; peringatan</span>
+            <span class="mini-title">Susulan</span>
           </div>
           <div class="follow-wrap">
             <div class="follow-stat">
@@ -198,37 +241,37 @@
               <span>Akan datang</span>
             </div>
           </div>
-          <p class="mini-note" id="followNote">Peringatan automatik dihantar 9:00 pagi.</p>
+          <p class="mini-note" id="followNote">Peringatan automatik 9:00 pagi.</p>
         </article>
-      </div>
 
-      <div class="panel table-panel reveal" style="--i:4">
-        <div class="panel-head">
-          <div>
-            <h2>Pertanyaan Terkini</h2>
-            <p class="panel-sub">Lima rekod terbaharu daripada pangkalan data</p>
+        <article class="panel glass table-panel reveal" style="--i:9">
+          <div class="panel-head">
+            <div>
+              <h2>Pertanyaan Terkini</h2>
+              <p class="panel-sub">Lima rekod terbaharu daripada pangkalan data</p>
+            </div>
+            <button class="btn btn-soft" data-view-link="records">Lihat semua <svg><use href="#i-arrow"/></svg></button>
           </div>
-          <button class="btn btn-soft" data-view-link="records">Lihat semua <svg><use href="#i-arrow"/></svg></button>
-        </div>
-        <div class="table-wrap">
-          <table class="table">
-            <thead>
-              <tr><th>Pelanggan</th><th>Kategori</th><th>Keutamaan</th><th>Status</th><th class="ta-right">Susulan</th></tr>
-            </thead>
-            <tbody id="recentBody">
-              <tr class="skeleton-row"><td colspan="5"><div class="skel skel-line"></div></td></tr>
-              <tr class="skeleton-row"><td colspan="5"><div class="skel skel-line"></div></td></tr>
-              <tr class="skeleton-row"><td colspan="5"><div class="skel skel-line"></div></td></tr>
-            </tbody>
-          </table>
-        </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Pelanggan</th><th>Kategori</th><th>Keutamaan</th><th>Status</th><th class="ta-right">Susulan</th></tr>
+              </thead>
+              <tbody id="recentBody">
+                <tr class="skeleton-row"><td colspan="5"><div class="skel"></div></td></tr>
+                <tr class="skeleton-row"><td colspan="5"><div class="skel"></div></td></tr>
+                <tr class="skeleton-row"><td colspan="5"><div class="skel"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
       </div>
     </section>
 
     <!-- BORANG -->
     <section class="view" id="view-form">
       <div class="form-layout">
-        <div class="panel form-panel reveal" style="--i:0">
+        <div class="panel glass form-panel reveal" style="--i:0">
           <div class="panel-head">
             <div>
               <h2>Daftar Pertanyaan Pelanggan</h2>
@@ -256,7 +299,7 @@
             <div class="field field-full">
               <label for="enquiry">Pertanyaan Pelanggan <span class="req">*</span></label>
               <textarea id="enquiry" name="enquiry" rows="5" maxlength="2000" placeholder="Contoh: Berapa harga tukar skrin iPhone 11? Skrin retak teruk." required></textarea>
-              <span class="counter"><span id="enquiryCount">0</span>/2000</span>
+              <span class="char-counter"><span id="enquiryCount">0</span>/2000</span>
             </div>
             <p class="form-note"><svg><use href="#i-shield"/></svg> Sekurang-kurangnya satu maklumat hubungan (telefon atau e-mel) diperlukan.</p>
             <div class="form-actions">
@@ -268,7 +311,7 @@
           <div id="formResult" class="result-card hidden"></div>
         </div>
 
-        <aside class="panel tips-panel reveal" style="--i:1">
+        <aside class="panel glass tips-panel reveal" style="--i:1">
           <h2>Bagaimana ia berfungsi</h2>
           <ol class="steps">
             <li><span class="step-num">1</span><div><strong>Daftar pertanyaan</strong><p>Isi butiran pelanggan dan pertanyaan mereka.</p></div></li>
@@ -283,22 +326,24 @@
       </div>
 
       <div class="info-strip reveal" style="--i:2">
-        <div class="info-chip">
+        <div class="info-chip glass">
           <span class="mini-icon tone-blue"><svg><use href="#i-layers"/></svg></span>
           <div><strong>Storan</strong><span>Data Table · ServisFlow_Enquiries</span></div>
         </div>
-        <div class="info-chip">
+        <div class="info-chip glass">
           <span class="mini-icon tone-violet"><svg><use href="#i-spark"/></svg></span>
           <div><strong>Model AI</strong><span>DeepSeek · Structured Output</span></div>
         </div>
-        <div class="info-chip">
+        <div class="info-chip glass">
           <span class="mini-icon tone-amber"><svg><use href="#i-shield"/></svg></span>
           <div><strong>Kawalan</strong><span>Draf disemak staf sebelum dihantar</span></div>
         </div>
       </div>
     </section>
+
+    <!-- REKOD -->
     <section class="view" id="view-records">
-      <div class="panel reveal" style="--i:0">
+      <div class="panel glass reveal" style="--i:0">
         <div class="panel-head">
           <div>
             <h2>Rekod Pertanyaan</h2>
@@ -338,9 +383,9 @@
               <tr><th>Pelanggan</th><th>Hubungan</th><th>Kategori</th><th>Keutamaan</th><th>Status</th><th>Susulan</th><th class="ta-right">Tindakan</th></tr>
             </thead>
             <tbody id="recordsBody">
-              <tr class="skeleton-row"><td colspan="7"><div class="skel skel-line"></div></td></tr>
-              <tr class="skeleton-row"><td colspan="7"><div class="skel skel-line"></div></td></tr>
-              <tr class="skeleton-row"><td colspan="7"><div class="skel skel-line"></div></td></tr>
+              <tr class="skeleton-row"><td colspan="7"><div class="skel"></div></td></tr>
+              <tr class="skeleton-row"><td colspan="7"><div class="skel"></div></td></tr>
+              <tr class="skeleton-row"><td colspan="7"><div class="skel"></div></td></tr>
             </tbody>
           </table>
         </div>
@@ -349,7 +394,7 @@
   </main>
 
   <div class="modal-backdrop hidden" id="modalBackdrop">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-head">
         <div class="modal-avatar" id="modalAvatar">SF</div>
         <div>
@@ -378,8 +423,8 @@
     </div>
   </div>
 
-  <div class="modal-backdrop gate-backdrop" id="gateBackdrop">
-    <div class="modal gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="modal-backdrop gate-backdrop hidden" id="gateBackdrop">
+    <div class="modal glass gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
       <div class="gate-brand">
         <div class="brand-mark"><svg><use href="#i-spark"/></svg></div>
         <div>

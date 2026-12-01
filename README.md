@@ -15,19 +15,20 @@ frontend/
   app.js       logik API, carian, penapis, modal status
 ```
 
-## Reka bentuk UI (v3)
+## Reka bentuk UI (v4 — glassmorphism)
 
-- Papan pemuka gaya analitik: panel hero bergradien navy dengan 3 metrik utama, garis aliran 7 hari
-  (SVG lengkung licin) dan cincin kadar penyelesaian.
-- Tiga kad analitik: taburan kategori (bar), taburan keutamaan (bar bertindan), susulan tertunggak /
-  akan datang.
-- Animasi: reveal berperingkat, pengiraan angka (counter), bar progres, lukisan sparkline, hover kad,
-  denyutan status AI, toast, skeleton loading, sorotan baris baharu — semuanya dihormati oleh
+- Panel kaca separa lutsinar (`backdrop-filter: blur(18px) saturate(165%)`), sempadan lembut dan
+  bayang berlapis di atas latar mesh biru dengan tiga blob yang bergerak perlahan.
+- Komposisi bento 12-kolum: hero bergradien (3 metrik + garis aliran 7 hari), cincin penyelesaian,
+  empat jubin status, kad kategori / keutamaan / susulan, kemudian jadual.
+- Sidebar kaca gelap terapung (14px inset) dengan pill aktif bergradien, lencana rekod, kad "Enjin AI
+  aktif" dan meter kadar selesai.
+- Animasi: reveal berperingkat, pengiraan angka, lukisan sparkline, cincin & bar beranimasi, hover
+  kad/butang, toast, skeleton shimmer, sorotan baris baharu — semuanya dimatikan di bawah
   `prefers-reduced-motion`.
-- Sidebar premium dengan penanda aktif bergradien, lencana bilangan rekod dan kad status enjin AI.
-- Jadual: avatar awal nama, pill status bertitik, penanda kategori, hover row, skrol mendatar halus.
-- Borang: grid dua kolum + panel panduan 3 langkah + jalur maklumat (storan, model, kawalan).
-- Responsif: hero 1 kolum ≤1320px, kad mini 2 kolum ≤1100px, laci sidebar ≤900px, jadual skrol ≤700px.
+- Jadual: avatar bergradien, pill status bertitik, penanda kategori, baris boleh klik; mudah alih
+  guna skrol mendatar dengan scrollbar halus.
+- Borang: grid dua kolum + panel panduan + jalur maklumat (storan, model, kawalan) dalam kaca.
 
 Jalankan secara tempatan (pilih salah satu):
 

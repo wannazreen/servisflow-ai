@@ -26,3 +26,6 @@ Thumbs.db
 
 # Old UI versions (v2)
 backup-v2/
+
+# Old UI versions (v3)
+backup-v3/

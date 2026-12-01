@@ -1,4 +1,4 @@
-/* ServisFlow AI — papan pemuka analitik (Team NexaTech)
+/* ServisFlow AI — papan pemuka kaca (Team NexaTech)
  * Logik API kekal sama: webhook n8n + kunci akses + Data Table.
  */
 
@@ -12,7 +12,7 @@ const CONFIG = {
 };
 
 const KEY_STORAGE = 'servisflow_api_key';
-const RING_C = 2 * Math.PI * 50;
+const RING_C = 2 * Math.PI * 54;
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -24,7 +24,7 @@ function clearKey() { sessionStorage.removeItem(KEY_STORAGE); }
 
 function showGate() {
   $('#gateBackdrop').classList.remove('hidden');
-  setTimeout(() => $('#gateKey') && $('#gateKey').focus(), 90);
+  setTimeout(() => { const el = $('#gateKey'); if (el) el.focus(); }, 90);
 }
 function hideGate() { $('#gateBackdrop').classList.add('hidden'); }
 
@@ -32,8 +32,6 @@ const state = {
   items: [],
   stats: null,
   selected: null,
-  loading: true,
-  firstLoad: true,
   knownIds: null
 };
 
@@ -157,8 +155,7 @@ function animateCounter(el, target, duration = 900) {
   const step = (now) => {
     const p = Math.min(1, (now - start) / duration);
     const eased = 1 - Math.pow(1 - p, 3);
-    const val = Math.round(from + (to - from) * eased);
-    el.textContent = val;
+    el.textContent = Math.round(from + (to - from) * eased);
     if (p < 1) requestAnimationFrame(step);
     else { el.textContent = to; el.dataset.count = to; }
   };
@@ -178,7 +175,6 @@ function showView(name) {
   const view = $('#view-' + name);
   if (view) {
     view.classList.add('active');
-    // mulakan semula animasi reveal setiap kali paparan dibuka
     $$('.reveal', view).forEach((el) => {
       el.style.animation = 'none';
       void el.offsetWidth;
@@ -215,17 +211,15 @@ async function loadEnquiries(manual = false) {
     const data = await api(CONFIG.ENDPOINTS.list);
     state.items = data.items || [];
     state.stats = data.statistik || {};
-    state.loading = false;
     renderAll();
     setApiStatus(true);
     if (manual) toast('Data terkini dimuatkan.', 'ok');
   } catch (err) {
-    state.loading = false;
     setApiStatus(false);
     renderError(err.message);
     if (manual) toast('Gagal memuatkan data: ' + err.message, 'error');
   } finally {
-    setTimeout(() => refreshBtn.classList.remove('spinning'), 600);
+    setTimeout(() => refreshBtn.classList.remove('spinning'), 550);
   }
 }
 
@@ -242,19 +236,30 @@ function renderError(message) {
 function renderAll() {
   const s = state.stats || {};
   const total = Math.max(s.jumlah ?? state.items.length, 0);
+  const done = s.selesai || 0;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const share = (n) => (total ? Math.round((n / total) * 100) : 0) + '%';
 
   animateCounter($('#heroTotal'), total);
   animateCounter($('#heroAction'), (s.baharu || 0) + (s.dalam_proses || 0));
   animateCounter($('#heroHigh'), s.keutamaan_tinggi || 0);
+
+  animateCounter($('#statBaharu'), s.baharu || 0);
+  animateCounter($('#statProses'), s.dalam_proses || 0);
+  animateCounter($('#statMenunggu'), s.menunggu_maklum_balas || 0);
+  animateCounter($('#statSelesai'), done);
   animateCounter($('#followOverdue'), overdueItems().length);
   animateCounter($('#followUpcoming'), upcomingItems().length);
+
+  $('#shareBaharu').style.width = share(s.baharu || 0);
+  $('#shareProses').style.width = share(s.dalam_proses || 0);
+  $('#shareMenunggu').style.width = share(s.menunggu_maklum_balas || 0);
+  $('#shareSelesai').style.width = share(done);
 
   $('#heroDelta').textContent = '+' + last7Days().reduce((a, b) => a + b, 0) + ' dalam 7 hari';
   $('#sparkTotal').textContent = total + ' pertanyaan';
   $('#heroDate').textContent = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: '2-digit', month: 'long' });
 
-  const done = s.selesai || 0;
-  const pct = total ? Math.round((done / total) * 100) : 0;
   $('#ringPct').textContent = pct + '%';
   $('#ringValue').style.strokeDasharray = `${(pct / 100) * RING_C} ${RING_C}`;
   $('#legendSelesai').textContent = done;
@@ -264,6 +269,8 @@ function renderAll() {
   $('#navCount').textContent = total;
   const meter = $('#sideAiMeter');
   if (meter) meter.style.width = Math.max(6, pct) + '%';
+  const meterText = $('#meterText');
+  if (meterText) meterText.textContent = pct + '%';
 
   drawSpark();
   renderCategories(total);
@@ -295,11 +302,10 @@ function drawSpark() {
   const counts = last7Days();
   const max = Math.max(...counts, 1);
   const W = 320;
-  const H = 84;
+  const H = 74;
   const step = counts.length > 1 ? W / (counts.length - 1) : W;
-  const pts = counts.map((c, i) => [i * step, H - 10 - (c / max) * (H - 26)]);
+  const pts = counts.map((c, i) => [i * step, H - 8 - (c / max) * (H - 22)]);
 
-  // lengkung licin (cubic Bezier melalui setiap titik)
   let line = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
   for (let i = 1; i < pts.length; i += 1) {
     const [x0, y0] = pts[i - 1];
@@ -307,14 +313,12 @@ function drawSpark() {
     const dx = (x1 - x0) * 0.45;
     line += ` C${(x0 + dx).toFixed(1)},${y0.toFixed(1)} ${(x1 - dx).toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
   }
-  const area = line + ` L${W},${H} L0,${H} Z`;
   $('#sparkLine').setAttribute('d', line);
-  $('#sparkArea').setAttribute('d', area);
+  $('#sparkArea').setAttribute('d', line + ` L${W},${H} L0,${H} Z`);
 }
 
 function renderCategories(total) {
-  const cats = ['Sebut Harga', 'Status Pembaikan', 'Aduan', 'Pertanyaan Umum'];
-  cats.forEach((cat) => {
+  ['Sebut Harga', 'Status Pembaikan', 'Aduan', 'Pertanyaan Umum'].forEach((cat) => {
     const row = $(`.cat-row[data-cat="${cat}"]`);
     if (!row) return;
     const n = state.items.filter((r) => (r.category || '') === cat).length;
@@ -355,7 +359,7 @@ function renderFollowNotes() {
   const od = overdueItems().length;
   const up = upcomingItems().length;
   $('#followNote').textContent = od
-    ? `${od} susulan tertunggak — peringatan akan dihantar 9:00 pagi.`
+    ? `${od} susulan tertunggak — peringatan dihantar 9:00 pagi.`
     : (up ? `${up} susulan akan datang dijadualkan.` : 'Tiada susulan aktif. Semua rekod terkawal.');
 }
 
