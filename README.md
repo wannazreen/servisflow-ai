@@ -9,10 +9,10 @@ Frontend statik (HTML/CSS/JS) + backend n8n (Webhook → Respond to Webhook) + n
 ## Struktur fail
 
 ```
-frontend/
-  index.html   struktur papan pemuka (BM) + sprite ikon SVG
-  styles.css   tema SaaS biru moden, kad/pill/jadual, responsif
-  app.js       logik API, carian, penapis, modal status
+index.html   struktur papan pemuka (BM) + sprite ikon SVG
+styles.css   tema kaca (glassmorphism), kad/pill/jadual, responsif
+app.js       logik API, carian, penapis, modal status
+vercel.json  tetapan deploy Vercel (cleanUrls)
 ```
 
 ## Reka bentuk UI (v4 — glassmorphism)
@@ -33,14 +33,13 @@ frontend/
 Jalankan secara tempatan (pilih salah satu):
 
 **A. VS Code Live Server**
-1. Unzip folder ini, buka folder `ServisFlowAI` dalam VS Code.
+1. Unzip folder ini, buka folder `ServisFlowAI` dalam VS Code (fail laman berada di akar repo).
 2. Pasang sambungan **Live Server** (Ritwick Dey).
-3. Klik kanan `frontend/index.html` → **Open with Live Server** (lalai `http://127.0.0.1:5500`).
+3. Klik kanan `index.html` → **Open with Live Server** (lalai `http://127.0.0.1:5500`).
 4. Masukkan kunci akses pada skrin masuk. CORS sudah dibenarkan oleh webhook n8n untuk mana-mana origin.
 
 **B. Python**
 ```bash
-cd frontend
 python -m http.server 8000
 # buka http://127.0.0.1:8000
 ```
