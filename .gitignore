@@ -23,3 +23,6 @@ backup-v1/
 .DS_Store
 Thumbs.db
 *.log
+
+# Old UI versions (v2)
+backup-v2/
