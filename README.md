@@ -3,6 +3,9 @@
 Sistem pengurusan pertanyaan pelanggan untuk kedai baiki komputer & telefon.
 Frontend statik (HTML/CSS/JS) + backend n8n (Webhook → Respond to Webhook) + n8n Data Tables + DeepSeek + e-mel SMTP.
 
+**Demo langsung:** https://servisflow-ai.vercel.app
+**Repo:** https://github.com/wannazreen/servisflow-ai
+
 ## Struktur fail
 
 ```
