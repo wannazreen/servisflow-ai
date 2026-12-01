@@ -1,6 +1,5 @@
-/* ServisFlow AI — papan pemuka (Team NexaTech)
- * Frontend: HTML/CSS/JS sahaja, bercakap dengan webhook n8n.
- * Logik API kekal sama seperti versi sebelum ini.
+/* ServisFlow AI — papan pemuka analitik (Team NexaTech)
+ * Logik API kekal sama: webhook n8n + kunci akses + Data Table.
  */
 
 const CONFIG = {
@@ -13,17 +12,19 @@ const CONFIG = {
 };
 
 const KEY_STORAGE = 'servisflow_api_key';
+const RING_C = 2 * Math.PI * 50;
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function getKey() { return sessionStorage.getItem(KEY_STORAGE) || ''; }
-function setKey(value) { sessionStorage.setItem(KEY_STORAGE, value); }
+function setKey(v) { sessionStorage.setItem(KEY_STORAGE, v); }
 function clearKey() { sessionStorage.removeItem(KEY_STORAGE); }
 
 function showGate() {
   $('#gateBackdrop').classList.remove('hidden');
-  setTimeout(() => $('#gateKey').focus(), 80);
+  setTimeout(() => $('#gateKey') && $('#gateKey').focus(), 90);
 }
 function hideGate() { $('#gateBackdrop').classList.add('hidden'); }
 
@@ -31,17 +32,22 @@ const state = {
   items: [],
   stats: null,
   selected: null,
-  loaded: false
+  loading: true,
+  firstLoad: true,
+  knownIds: null
 };
 
-/* ---------- Pembantu ---------- */
+/* ---------------- Pembantu ---------------- */
 
 function toast(message, kind = '') {
   const el = document.createElement('div');
   el.className = 'toast ' + kind;
   el.textContent = message;
   $('#toastStack').appendChild(el);
-  setTimeout(() => el.remove(), 4200);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 260);
+  }, 4000);
 }
 
 async function api(path, { method = 'GET', body } = {}) {
@@ -93,15 +99,13 @@ function fmtDay(value) {
 function initials(name) {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return 'SF';
-  const first = parts[0][0] || '';
-  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
-  return (first + last).toUpperCase();
+  return ((parts[0][0] || '') + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
 function avatarVariant(name) {
-  const text = String(name || '');
+  const t = String(name || '');
   let sum = 0;
-  for (let i = 0; i < text.length; i += 1) sum += text.charCodeAt(i);
+  for (let i = 0; i < t.length; i += 1) sum += t.charCodeAt(i);
   return ['', 'v2', 'v3', 'v4'][sum % 4];
 }
 
@@ -117,14 +121,13 @@ const STATUS_CLASS = {
 };
 
 function statusPill(status) {
-  const value = status || 'Baharu';
-  const cls = STATUS_CLASS[value] || 'st-baharu';
-  return `<span class="pill pill-status ${cls}">${esc(value)}</span>`;
+  const v = status || 'Baharu';
+  return `<span class="pill pill-status ${STATUS_CLASS[v] || 'st-baharu'}">${esc(v)}</span>`;
 }
 
-function priorityPill(priority) {
-  const value = priority || 'Normal';
-  return `<span class="pill ${value === 'High' ? 'pill-high' : 'pill-normal'}">${esc(value)}</span>`;
+function priorityPill(p) {
+  const v = p || 'Normal';
+  return `<span class="pill ${v === 'High' ? 'pill-high' : 'pill-normal'}">${esc(v)}</span>`;
 }
 
 const CATEGORY_CLASS = {
@@ -134,12 +137,35 @@ const CATEGORY_CLASS = {
   'Pertanyaan Umum': 'cat-umum'
 };
 
-function categoryLabel(category) {
-  const value = category || 'Pertanyaan Umum';
-  return `<span class="cat ${CATEGORY_CLASS[value] || 'cat-umum'}">${esc(value)}</span>`;
+function categoryLabel(c) {
+  const v = c || 'Pertanyaan Umum';
+  return `<span class="cat ${CATEGORY_CLASS[v] || 'cat-umum'}">${esc(v)}</span>`;
 }
 
-/* ---------- Navigasi ---------- */
+/* ---------------- Animasi angka ---------------- */
+
+function animateCounter(el, target, duration = 900) {
+  if (!el) return;
+  const from = Number(el.dataset.count || 0);
+  const to = Number(target) || 0;
+  if (reduceMotion() || from === to) {
+    el.textContent = to;
+    el.dataset.count = to;
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const val = Math.round(from + (to - from) * eased);
+    el.textContent = val;
+    if (p < 1) requestAnimationFrame(step);
+    else { el.textContent = to; el.dataset.count = to; }
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------------- Navigasi ---------------- */
 
 const VIEW_META = {
   dashboard: { title: 'Papan Pemuka', subtitle: 'Ringkasan pertanyaan pelanggan dan tindakan susulan' },
@@ -150,7 +176,15 @@ const VIEW_META = {
 function showView(name) {
   $$('.view').forEach((v) => v.classList.remove('active'));
   const view = $('#view-' + name);
-  if (view) view.classList.add('active');
+  if (view) {
+    view.classList.add('active');
+    // mulakan semula animasi reveal setiap kali paparan dibuka
+    $$('.reveal', view).forEach((el) => {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+  }
   $$('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
 
   const meta = VIEW_META[name] || VIEW_META.dashboard;
@@ -165,46 +199,38 @@ $$('.nav-item').forEach((btn) => btn.addEventListener('click', () => showView(bt
 $$('[data-view-link]').forEach((btn) => btn.addEventListener('click', () => showView(btn.dataset.viewLink)));
 $$('[data-goto-form]').forEach((btn) => btn.addEventListener('click', () => showView('form')));
 
-/* ---------- Sidebar mobil ---------- */
-
-function openSidebar() {
-  $('#sidebar').classList.add('open');
-  $('#scrim').classList.add('show');
-}
-function closeSidebar() {
-  $('#sidebar').classList.remove('open');
-  $('#scrim').classList.remove('show');
-}
-
+function openSidebar() { $('#sidebar').classList.add('open'); $('#scrim').classList.add('show'); }
+function closeSidebar() { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('show'); }
 $('#menuBtn').addEventListener('click', () => {
-  if ($('#sidebar').classList.contains('open')) closeSidebar();
-  else openSidebar();
+  $('#sidebar').classList.contains('open') ? closeSidebar() : openSidebar();
 });
 $('#scrim').addEventListener('click', closeSidebar);
 
-/* ---------- Muat data ---------- */
+/* ---------------- Muat data ---------------- */
 
 async function loadEnquiries(manual = false) {
+  const refreshBtn = $('#refreshBtn');
+  refreshBtn.classList.add('spinning');
   try {
     const data = await api(CONFIG.ENDPOINTS.list);
     state.items = data.items || [];
     state.stats = data.statistik || {};
-    state.loaded = true;
-    renderStats();
-    renderRecent();
-    renderRecords();
+    state.loading = false;
+    renderAll();
     setApiStatus(true);
     if (manual) toast('Data terkini dimuatkan.', 'ok');
   } catch (err) {
+    state.loading = false;
     setApiStatus(false);
     renderError(err.message);
     if (manual) toast('Gagal memuatkan data: ' + err.message, 'error');
+  } finally {
+    setTimeout(() => refreshBtn.classList.remove('spinning'), 600);
   }
 }
 
 function setApiStatus(ok) {
-  const dot = $('#apiStatus');
-  dot.className = 'status-dot ' + (ok ? 'ok' : 'error');
+  $('#apiStatus').className = 'status-dot ' + (ok ? 'ok' : 'error');
   $('#apiStatusText').textContent = ok ? 'API disambungkan' : 'API tidak dapat dihubungi';
 }
 
@@ -213,43 +239,143 @@ function renderError(message) {
   $('#recentBody').innerHTML = `<tr><td colspan="5" class="empty">${esc(message)}</td></tr>`;
 }
 
-function renderStats() {
+function renderAll() {
   const s = state.stats || {};
-  const total = s.jumlah ?? state.items.length;
+  const total = Math.max(s.jumlah ?? state.items.length, 0);
 
-  $('#kpiTotal').textContent = total;
-  $('#kpiBaharu').textContent = s.baharu ?? 0;
-  $('#kpiProses').textContent = s.dalam_proses ?? 0;
-  $('#kpiMenunggu').textContent = s.menunggu_maklum_balas ?? 0;
-  $('#kpiSelesai').textContent = s.selesai ?? 0;
-  $('#kpiHigh').textContent = s.keutamaan_tinggi ?? 0;
-  $('#kpiTotalNote').textContent = total + ' rekod';
+  animateCounter($('#heroTotal'), total);
+  animateCounter($('#heroAction'), (s.baharu || 0) + (s.dalam_proses || 0));
+  animateCounter($('#heroHigh'), s.keutamaan_tinggi || 0);
+  animateCounter($('#followOverdue'), overdueItems().length);
+  animateCounter($('#followUpcoming'), upcomingItems().length);
+
+  $('#heroDelta').textContent = '+' + last7Days().reduce((a, b) => a + b, 0) + ' dalam 7 hari';
+  $('#sparkTotal').textContent = total + ' pertanyaan';
+  $('#heroDate').textContent = new Date().toLocaleDateString('ms-MY', { weekday: 'long', day: '2-digit', month: 'long' });
+
+  const done = s.selesai || 0;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  $('#ringPct').textContent = pct + '%';
+  $('#ringValue').style.strokeDasharray = `${(pct / 100) * RING_C} ${RING_C}`;
+  $('#legendSelesai').textContent = done;
+  $('#legendProses').textContent = s.dalam_proses || 0;
+  $('#legendBaharu').textContent = s.baharu || 0;
+
   $('#navCount').textContent = total;
-  $('#calloutHigh').textContent = (s.keutamaan_tinggi ?? 0) + ' pertanyaan keutamaan tinggi';
+  const meter = $('#sideAiMeter');
+  if (meter) meter.style.width = Math.max(6, pct) + '%';
 
-  const bars = [
-    ['baharu', s.baharu || 0],
-    ['dalam_proses', s.dalam_proses || 0],
-    ['menunggu_maklum_balas', s.menunggu_maklum_balas || 0],
-    ['selesai', s.selesai || 0]
-  ];
-  const max = Math.max(total, 1);
-  bars.forEach(([key, value]) => {
-    const row = $(`.bar-row[data-bar="${key}"]`);
-    if (!row) return;
-    row.querySelector('.bar-val').textContent = value;
-    row.querySelector('.bar-track i').style.width = Math.round((value / max) * 100) + '%';
+  drawSpark();
+  renderCategories(total);
+  renderPriority(total);
+  renderFollowNotes();
+  renderRecent();
+  renderRecords();
+}
+
+function last7Days() {
+  const days = [];
+  for (let i = 6; i >= 0; i -= 1) {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - i);
+    days.push(d);
+  }
+  return days.map((d) => {
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    return state.items.filter((r) => {
+      const t = new Date(r.timestamp);
+      return t >= d && t < next;
+    }).length;
   });
 }
 
+function drawSpark() {
+  const counts = last7Days();
+  const max = Math.max(...counts, 1);
+  const W = 320;
+  const H = 84;
+  const step = counts.length > 1 ? W / (counts.length - 1) : W;
+  const pts = counts.map((c, i) => [i * step, H - 10 - (c / max) * (H - 26)]);
+
+  // lengkung licin (cubic Bezier melalui setiap titik)
+  let line = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < pts.length; i += 1) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const dx = (x1 - x0) * 0.45;
+    line += ` C${(x0 + dx).toFixed(1)},${y0.toFixed(1)} ${(x1 - dx).toFixed(1)},${y1.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)}`;
+  }
+  const area = line + ` L${W},${H} L0,${H} Z`;
+  $('#sparkLine').setAttribute('d', line);
+  $('#sparkArea').setAttribute('d', area);
+}
+
+function renderCategories(total) {
+  const cats = ['Sebut Harga', 'Status Pembaikan', 'Aduan', 'Pertanyaan Umum'];
+  cats.forEach((cat) => {
+    const row = $(`.cat-row[data-cat="${cat}"]`);
+    if (!row) return;
+    const n = state.items.filter((r) => (r.category || '') === cat).length;
+    row.querySelector('.cat-val').textContent = n;
+    row.querySelector('.cat-track i').style.width = (total ? Math.round((n / total) * 100) : 0) + '%';
+  });
+}
+
+function renderPriority(total) {
+  const high = state.items.filter((r) => (r.priority || '') === 'High').length;
+  const normal = state.items.length - high;
+  $('#prioHighVal').textContent = high;
+  $('#prioNormalVal').textContent = normal;
+  $('#prioHighSeg').style.width = (total ? (high / total) * 100 : 0) + '%';
+  $('#prioNormalSeg').style.width = (total ? (normal / total) * 100 : 0) + '%';
+  $('#prioNote').textContent = high
+    ? `${high} pertanyaan keutamaan tinggi perlu didahulukan.`
+    : 'Tiada pertanyaan keutamaan tinggi buat masa ini.';
+}
+
+function overdueItems() {
+  const today = new Date().toISOString().slice(0, 10);
+  return state.items.filter((r) => {
+    const d = (r.follow_up_date || '').trim();
+    return d && d <= today && (r.status || '') !== 'Selesai';
+  });
+}
+
+function upcomingItems() {
+  const today = new Date().toISOString().slice(0, 10);
+  return state.items.filter((r) => {
+    const d = (r.follow_up_date || '').trim();
+    return d && d > today && (r.status || '') !== 'Selesai';
+  });
+}
+
+function renderFollowNotes() {
+  const od = overdueItems().length;
+  const up = upcomingItems().length;
+  $('#followNote').textContent = od
+    ? `${od} susulan tertunggak — peringatan akan dihantar 9:00 pagi.`
+    : (up ? `${up} susulan akan datang dijadualkan.` : 'Tiada susulan aktif. Semua rekod terkawal.');
+}
+
+function markNewRows() {
+  const ids = new Set(state.items.map((r) => String(r.id)));
+  if (state.knownIds === null) { state.knownIds = ids; return new Set(); }
+  const fresh = new Set([...ids].filter((id) => !state.knownIds.has(id)));
+  state.knownIds = ids;
+  return fresh;
+}
+
 function renderRecent() {
+  const fresh = markNewRows();
   const rows = state.items.slice(0, 5);
   if (!rows.length) {
     $('#recentBody').innerHTML = '<tr><td colspan="5" class="empty">Tiada pertanyaan lagi. Daftar melalui tab Pertanyaan Baharu.</td></tr>';
     return;
   }
   $('#recentBody').innerHTML = rows.map((r) => `
-    <tr data-id="${esc(r.id)}">
+    <tr data-id="${esc(r.id)}" class="${fresh.has(String(r.id)) ? 'is-new' : ''}">
       <td>
         <div class="cell-person">
           ${avatar(r.name)}
@@ -293,8 +419,8 @@ function renderRecords() {
     $('#recordsBody').innerHTML = '<tr><td colspan="7" class="empty">Tiada rekod sepadan dengan carian.</td></tr>';
     return;
   }
-  $('#recordsBody').innerHTML = rows.map((r) => `
-    <tr data-id="${esc(r.id)}">
+  $('#recordsBody').innerHTML = rows.map((r, i) => `
+    <tr data-id="${esc(r.id)}" style="animation-delay:${Math.min(i * 35, 280)}ms">
       <td>
         <div class="cell-person">
           ${avatar(r.name)}
@@ -327,7 +453,14 @@ function renderRecords() {
 
 $('#refreshBtn').addEventListener('click', () => loadEnquiries(true));
 
-/* ---------- Borang ---------- */
+$('#globalSearch').addEventListener('input', (ev) => {
+  const value = ev.target.value;
+  $('#filterSearch').value = value;
+  if (!$('#view-records').classList.contains('active')) showView('records');
+  else renderRecords();
+});
+
+/* ---------------- Borang ---------------- */
 
 $('#enquiry').addEventListener('input', (e) => {
   $('#enquiryCount').textContent = e.target.value.length;
@@ -394,7 +527,7 @@ function showFormResult(res) {
   card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-/* ---------- Modal ---------- */
+/* ---------------- Modal ---------------- */
 
 function openModal(id) {
   const item = state.items.find((r) => Number(r.id) === id);
@@ -439,10 +572,7 @@ $('#modalBackdrop').addEventListener('click', (ev) => {
   if (ev.target === $('#modalBackdrop')) closeModal();
 });
 document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape') {
-    closeModal();
-    closeSidebar();
-  }
+  if (ev.key === 'Escape') { closeModal(); closeSidebar(); }
 });
 
 $('#saveStatusBtn').addEventListener('click', async () => {
@@ -467,7 +597,7 @@ $('#saveStatusBtn').addEventListener('click', async () => {
   }
 });
 
-/* ---------- Mula ---------- */
+/* ---------------- Mula ---------------- */
 
 $('#gateForm').addEventListener('submit', (ev) => {
   ev.preventDefault();

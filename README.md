@@ -15,15 +15,19 @@ frontend/
   app.js       logik API, carian, penapis, modal status
 ```
 
-## Reka bentuk UI (v2)
+## Reka bentuk UI (v3)
 
-- Tema biru SaaS: sidebar navy bergradien, kad putih bulat 16–20px, bayang lembut.
-- Enam kad KPI dengan ikon bertona, nilai besar dan kapsyen konteks.
-- Jadual: avatar awal nama, pill status berwarna + titik, penanda kategori, hover row.
-- Panel "Ringkasan Status" dengan bar kemajuan dan callout keutamaan tinggi.
-- Sidebar: ikon SVG, keadaan aktif bergradien dengan penanda sisi, lencana bilangan rekod.
-- Mudah alih: sidebar laci + scrim, KPI 2 kolum, jadual boleh skrol mendatar.
-- Fail lama disimpan di `backup-v1/` (di luar zip) untuk rujukan.
+- Papan pemuka gaya analitik: panel hero bergradien navy dengan 3 metrik utama, garis aliran 7 hari
+  (SVG lengkung licin) dan cincin kadar penyelesaian.
+- Tiga kad analitik: taburan kategori (bar), taburan keutamaan (bar bertindan), susulan tertunggak /
+  akan datang.
+- Animasi: reveal berperingkat, pengiraan angka (counter), bar progres, lukisan sparkline, hover kad,
+  denyutan status AI, toast, skeleton loading, sorotan baris baharu — semuanya dihormati oleh
+  `prefers-reduced-motion`.
+- Sidebar premium dengan penanda aktif bergradien, lencana bilangan rekod dan kad status enjin AI.
+- Jadual: avatar awal nama, pill status bertitik, penanda kategori, hover row, skrol mendatar halus.
+- Borang: grid dua kolum + panel panduan 3 langkah + jalur maklumat (storan, model, kawalan).
+- Responsif: hero 1 kolum ≤1320px, kad mini 2 kolum ≤1100px, laci sidebar ≤900px, jadual skrol ≤700px.
 
 Jalankan secara tempatan (pilih salah satu):
 
